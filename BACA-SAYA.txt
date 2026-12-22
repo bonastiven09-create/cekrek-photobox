@@ -1,0 +1,16 @@
+CEKREK PHOTOBOX
+
+Cara menjalankan di laptop:
+1. Ekstrak ZIP.
+2. Klik dua kali index.html (disarankan Chrome atau Edge).
+3. Izinkan akses kamera saat diminta.
+
+Kalau kamera tidak terbuka, buka folder ini di VS Code lalu jalankan dengan ekstensi Live Server,
+atau jalankan:  python -m http.server 8000   lalu buka http://localhost:8000
+
+Di HP: kamera butuh alamat https, jadi unggah folder ini ke hosting (mis. Netlify atau GitHub Pages).
+
+Catatan:
+- Internet diperlukan untuk memuat font.
+- Lagu tidak disertakan; pilih lewat gelembung musik.
+- Beberapa stiker berasal dari gambar internet. Pastikan boleh dipakai sebelum web dibagikan ke umum.
