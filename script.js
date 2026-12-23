@@ -1547,39 +1547,69 @@ document.querySelector("header").innerHTML =
 }
 /* ===== 8. Pemutar musik ===== */
 {
-  const au = new Audio(),
-    list = [];
+  const au = new Audio();
+  const list = [];
   let n = 0;
+  au.preload = "metadata";
   au.volume = 0.6;
-  const play = () => {
-    if (!list.length) {
-      $("mname").textContent = "Pilih lagu dulu ya";
-      return;
-    }
-    au.play().catch(() => ($("mname").textContent = "Lagu ini tidak bisa diputar"));
-  };
-  const load = (i) => {
-    n = (i + list.length) % list.length;
-    au.src = list[n].url;
-    $("mname").textContent = list[n].name;
-  };
+
+  const nameEl = $("mname");
   const sync = () => {
     $("mplay").textContent = au.paused ? "▶" : "⏸";
     $("mbub").classList.toggle("play", !au.paused);
   };
-  au.onplay = au.onpause = sync;
-  au.onended = () => {
+
+  const load = (i) => {
+    if (!list.length) {
+      nameEl.textContent = "Belum ada lagu";
+      return;
+    }
+    n = (i + list.length) % list.length;
+    au.pause();
+    au.src = list[n].url;
+    au.load();
+    nameEl.textContent = list[n].name;
+  };
+
+  const play = async () => {
+    if (!list.length) {
+      nameEl.textContent = "Pilih lagu dulu ya";
+      return;
+    }
+    try {
+      await au.play();
+      nameEl.textContent = list[n].name;
+    } catch (err) {
+      console.error("Gagal memutar musik:", err);
+      nameEl.textContent = "Gagal memutar. Coba pilih lagu lain.";
+      sync();
+    }
+  };
+
+  au.addEventListener("play", sync);
+  au.addEventListener("pause", sync);
+  au.addEventListener("ended", () => {
     if (list.length) {
       load(n + 1);
       play();
     }
-  };
+  });
+  au.addEventListener("error", () => {
+    const code = au.error ? au.error.code : 0;
+    console.error("Audio gagal dimuat. Kode:", code, "Sumber:", au.currentSrc);
+    nameEl.textContent = "File musik tidak ditemukan / format tidak didukung";
+    sync();
+  });
+
   $("mbub").onclick = () => {
-    const o = $("mbox").hidden;
-    $("mbox").hidden = !o;
-    $("mbub").setAttribute("aria-expanded", o);
+    const open = $("mbox").hidden;
+    $("mbox").hidden = !open;
+    $("mbub").setAttribute("aria-expanded", String(open));
   };
-  $("mplay").onclick = () => (au.paused ? play() : au.pause());
+  $("mplay").onclick = () => {
+    if (au.paused) play();
+    else au.pause();
+  };
   $("mprev").onclick = () => {
     if (list.length) {
       load(n - 1);
@@ -1592,12 +1622,18 @@ document.querySelector("header").innerHTML =
       play();
     }
   };
-  $("mvol").oninput = (e) => (au.volume = e.target.value);
-  const add = (f) => {
-    const name = f.name.replace(/\.[^.]+$/, "");
-    if (!list.some((s) => s.name === name)) list.push({ name, url: URL.createObjectURL(f) });
+  $("mvol").oninput = (e) => {
+    au.volume = Number(e.target.value);
   };
-  // Daftar lagu dari folder musik/
+
+  const add = (file) => {
+    const name = file.name.replace(/\.[^.]+$/, "");
+    if (!list.some((song) => song.name === name)) {
+      list.push({ name, url: URL.createObjectURL(file) });
+    }
+  };
+
+  // Daftar musik bawaan. Gunakan path relatif agar tetap berfungsi di GitHub Pages.
   [
     "Autumn.mp3",
     "drop dead.mp3",
@@ -1609,37 +1645,50 @@ document.querySelector("header").innerHTML =
   ].forEach((file) => {
     list.push({
       name: file.replace(/\.mp3$/i, ""),
-      url: "musik/" + encodeURIComponent(file),
+      url: new URL("musik/" + encodeURIComponent(file), document.baseURI).href,
     });
   });
 
   load(0);
-  const db = new Promise((ok, no) => {
-    const r = indexedDB.open("cekrek", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("songs");
-    r.onsuccess = () => ok(r.result);
-    r.onerror = no;
-  });
-  db.then((d) => {
-    const q = d.transaction("songs").objectStore("songs").getAll();
-    q.onsuccess = () => {
-      q.result.forEach(add);
-      if (list.length && !au.src) load(0);
+  sync();
+
+  // Lagu pilihan pengguna disimpan di browser (jika IndexedDB tersedia).
+  const db = new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("IndexedDB tidak tersedia"));
+    const request = indexedDB.open("cekrek", 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("songs")) {
+        request.result.createObjectStore("songs");
+      }
     };
-  }).catch(() => {});
-  $("mfile").onchange = (e) => {
-    const first = list.length,
-      files = [...e.target.files];
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  db.then((database) => {
+    const request = database.transaction("songs").objectStore("songs").getAll();
+    request.onsuccess = () => {
+      request.result.forEach(add);
+    };
+  }).catch((err) => console.warn("Penyimpanan lagu tambahan tidak tersedia:", err));
+
+  $("mfile").onchange = (event) => {
+    const files = [...event.target.files].filter((file) =>
+      file.type.startsWith("audio/") || /\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)
+    );
+    const firstNewIndex = list.length;
     files.forEach(add);
-    db.then((d) => {
-      const s = d.transaction("songs", "readwrite").objectStore("songs");
-      files.forEach((f) => s.put(f, f.name));
-    }).catch(() => {});
-    if (list.length > first) {
-      load(first);
+
+    db.then((database) => {
+      const store = database.transaction("songs", "readwrite").objectStore("songs");
+      files.forEach((file) => store.put(file, file.name));
+    }).catch((err) => console.warn("Lagu tidak dapat disimpan untuk sesi berikutnya:", err));
+
+    if (list.length > firstNewIndex) {
+      load(firstNewIndex);
       play();
     }
-    e.target.value = "";
+    event.target.value = "";
   };
 }
 /* ===== 9. Animasi ayunan kartu ===== */

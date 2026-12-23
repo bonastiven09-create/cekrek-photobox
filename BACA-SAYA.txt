@@ -12,7 +12,8 @@ Di HP: kamera butuh alamat https, jadi unggah folder ini ke hosting (mis. Netlif
 
 Catatan:
 - Internet diperlukan untuk memuat font.
-- Lagu tidak disertakan; pilih lewat gelembung musik.
+- Lagu bawaan sudah disertakan di folder musik/. Klik gelembung musik lalu tekan tombol Play.
+- Jika ingin menambah lagu sendiri, gunakan tombol “Pilih lagu”.
 - Beberapa stiker berasal dari gambar internet. Pastikan boleh dipakai sebelum web dibagikan ke umum.
 
 Susunan file:
