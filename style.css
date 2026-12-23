@@ -1470,3 +1470,8 @@ body.camera-open { overflow:hidden; }
   #camBox { width:min(100%, 330px); }
   #camControls button { padding:8px 10px; }
 }
+
+/* Kontrol ukuran & putar stiker, di bawah kanvas */
+#stkctl { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; margin:0 auto 12px; padding:0 8px; }
+#stkctl[hidden] { display:none; }
+#stkctl input[type="range"] { width:180px; vertical-align:middle; }

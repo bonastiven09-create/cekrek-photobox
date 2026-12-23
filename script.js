@@ -471,9 +471,11 @@ S.concat(WORDS).forEach((s) => {
   };
   $("stickers").append(b);
 });
+let curTab = "Foto";
 function tab(n) {
+  curTab = n;
   document.querySelectorAll("[data-t]").forEach((d) => (d.hidden = d.dataset.t !== n));
-  chips("tabs", ["Foto", "Frame", "Stiker", "Filter"], () => n, tab);
+  chips("tabs", ["Foto", "Frame", "Stiker", "Filter"], () => curTab, tab);
 }
 tab("Foto");
 const deco = (t, c, css = "") => {
@@ -725,6 +727,8 @@ function draw() {
   }
   slots = [];
   $("zoom").value = photos[sel] ? adjOf(sel).z : 1;
+  const sc = $("stkctl");
+  if (sc) sc.hidden = !stickers.length && document.querySelector('[data-t="Stiker"]').hidden;
   x.textAlign = "center";
   x.textBaseline = "middle";
   if (T) {
@@ -2225,3 +2229,10 @@ $("redo").onclick = () => {
   $("result").hidden = true;
   draw();
 };
+
+/* Kontrol stiker ditaruh tepat di bawah kanvas, supaya kelihatan sambil melihat hasilnya. */
+const stkctl = document.createElement("div");
+stkctl.id = "stkctl";
+stkctl.hidden = true;
+stkctl.append($("size").parentElement, $("rot").parentElement, $("del"));
+cv.after(stkctl);
