@@ -824,7 +824,10 @@ $("del").onclick = () => {
   cur = null;
 };
 $("clear").onclick = () => {
-  delete photos[sel];
+  if (!photos[sel]) return ($("msg").textContent = "Slot ini sudah kosong.");
+  photos[sel] = null;
+  draw();
+  $("msg").textContent = "Foto terpilih dibuang ke tong sampah.";
 };
 
 function put(p) {
@@ -854,56 +857,88 @@ $("file").onchange = async (e) => {
 };
 
 function grab(max) {
-  const v = $("vid"),
-    k = Math.min(1, max / v.videoWidth),
-    c = document.createElement("canvas");
-  c.width = v.videoWidth * k;
-  c.height = v.videoHeight * k;
+  const v = $("vid");
+  const vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw || !vh) return null;
+  // Crop exactly like the 3:4 portrait preview so the saved image matches the guide.
+  const target = 3 / 4;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (vw / vh > target) {
+    sw = vh * target;
+    sx = (vw - sw) / 2;
+  } else {
+    sh = vw / target;
+    sy = (vh - sh) / 2;
+  }
+  const scale = Math.min(1, max / Math.max(sw, sh));
+  const c = document.createElement("canvas");
+  c.width = Math.round(sw * scale);
+  c.height = Math.round(sh * scale);
   const g = c.getContext("2d");
   if (facing === "user") {
     g.translate(c.width, 0);
     g.scale(-1, 1);
   }
-  g.drawImage(v, 0, 0, c.width, c.height);
+  g.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
   return c;
 }
+
 setInterval(() => {
   if (stream && $("live").checked && $("vid").videoWidth) {
     ring.push(grab(480));
     if (ring.length > 20) ring.shift();
   }
 }, 100);
-$("left").append($("cam"), $("msg"));
+// Kamera tampil sebagai bubble/modal terpisah agar area editor tidak terdorong panjang.
+const camModal = document.createElement("div");
+camModal.id = "cameraModal";
+camModal.hidden = true;
+camModal.innerHTML = `<div class="camera-dialog" role="dialog" aria-modal="true" aria-label="Kamera photobox"><div class="camera-head"><b>📸 Atur posisi sebelum cekrek</b><button type="button" id="camDismiss" aria-label="Tutup kamera">✕</button></div><p class="camera-hint">Posisikan wajah dan badan di dalam garis panduan.</p><div id="camBox"><div class="camera-guide" aria-hidden="true"><div class="guide-head"></div><div class="guide-shoulders"></div><span>AREA FOTO</span></div></div><div id="camControls"></div></div>`;
+document.body.append(camModal);
+const originalVideo = $("vid");
+// Move the existing camera controls into the popup, then place the video in its guide frame.
+const camControls = camModal.querySelector("#camControls");
+[...$("cam").childNodes].forEach((node) => { if (node !== originalVideo) camControls.append(node); });
+camModal.querySelector("#camBox").prepend(originalVideo);
+$("cam").remove();
 $("native").onchange = $("file").onchange;
+function showCameraModal() {
+  camModal.hidden = false;
+  document.body.classList.add("camera-open");
+  $("open").hidden = true;
+}
+function hideCameraModal(stop = true) {
+  if (stop) {
+    stream?.getTracks().forEach((t) => t.stop());
+    stream = null;
+    ring = [];
+  }
+  camModal.hidden = true;
+  document.body.classList.remove("camera-open");
+  $("open").hidden = false;
+}
 $("open").onclick = async () => {
   $("msg").textContent = "Meminta izin kamera...";
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1280 } },
+      audio: false,
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1600 } },
     });
     $("vid").srcObject = stream;
-    $("cam").hidden = false;
-    $("open").hidden = true;
-    $("cam").scrollIntoView({ block: "nearest", behavior: "smooth" });
-    $("msg").textContent = "Kamera aktif. Klik Mulai sesi.";
+    await $("vid").play();
+    showCameraModal();
+    $("msg").textContent = "Kamera aktif. Atur posisi di dalam garis, lalu mulai sesi.";
   } catch (e) {
     $("native").hidden = false;
-    $("msg").scrollIntoView({ block: "nearest" });
-    $("msg").textContent =
-      e.name === "NotFoundError"
-        ? "Kamera tidak ditemukan di perangkat ini."
-        : "Kamera belum diizinkan. Izinkan lalu klik Buka kamera lagi, atau buka web ini di browser (" +
-          e.name +
-          ").";
+    $("msg").textContent = e.name === "NotFoundError"
+      ? "Kamera tidak ditemukan di perangkat ini."
+      : "Kamera belum diizinkan. Izinkan akses kamera atau gunakan tombol galeri HP (" + e.name + ").";
   }
 };
-$("close").onclick = () => {
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = null;
-  ring = [];
-  $("cam").hidden = true;
-  $("open").hidden = false;
-};
+$("close").onclick = () => hideCameraModal(true);
+$("camDismiss").onclick = () => hideCameraModal(true);
+camModal.addEventListener("click", (e) => { if (e.target === camModal) hideCameraModal(true); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !camModal.hidden) hideCameraModal(true); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function capture() {
   for (let t = +$("timer").value; t > 0; t--) {
@@ -982,8 +1017,20 @@ function renderTray() {
     b.textContent = "↻ Ulang";
     b.disabled = !left;
     b.onclick = () => retake(k);
+    const trash = document.createElement("button");
+    trash.type = "button";
+    trash.className = "mini-trash";
+    trash.textContent = "🗑️";
+    trash.setAttribute("aria-label", `Hapus foto ${k + 1}`);
+    trash.onclick = () => {
+      const removed = shots.splice(k, 1)[0];
+      photos = photos.map((photo) => photo === removed ? null : photo);
+      if (sel >= photos.length) sel = Math.max(0, photos.length - 1);
+      draw(); renderTray();
+      $("msg").textContent = "Foto dibuang ke tong sampah.";
+    };
     dragShot(t, k);
-    d.append(t, b);
+    d.append(t, b, trash);
     tray.append(d);
   });
 }
@@ -2005,6 +2052,7 @@ $("flip").onclick = async () => {
   ring = [];
   $("vid").srcObject = stream;
   $("vid").style.transform = facing === "user" ? "scaleX(-1)" : "none";
+  await $("vid").play().catch(() => {});
 };
 // Layar hasil akhir
 const done = document.createElement("button");
