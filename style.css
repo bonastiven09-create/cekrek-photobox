@@ -1381,3 +1381,24 @@ header > div {
     contain: none;
   }
 }
+
+/* ===== Kotak kamera ===== */
+#camBox { position: relative; margin: 8px auto; max-width: 100%; overflow: hidden; border: 4px solid #25304f; border-radius: 16px; background: #000; }
+#camBox video { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; }
+#cam p { margin: 6px 0; font-size: 0.9rem; font-weight: 600; }
+#hapus { display: block; margin: 8px auto; }
+
+/* ===== Transisi halus ===== */
+:root { --halus: cubic-bezier(0.22, 1, 0.36, 1); }
+button, .btn, select, #nm input { transition: translate 0.35s var(--halus), scale 0.35s var(--halus), rotate 0.35s var(--halus), background-color 0.35s ease, color 0.35s ease !important; }
+button:active, .btn:active { scale: 0.95; }
+#welcome { transition: opacity 0.7s var(--halus), visibility 0.7s !important; }
+#result { transition: opacity 0.45s var(--halus), visibility 0.45s; }
+#result .rbox { transition: translate 0.55s var(--halus), scale 0.55s var(--halus); }
+#result[hidden] { display: grid !important; opacity: 0; visibility: hidden; }
+#result[hidden] .rbox { translate: 0 40px; scale: 0.94; }
+[data-t]:not([hidden]), #cam:not([hidden]) { animation: naik 0.55s var(--halus) !important; }
+#tray > div { animation: none !important; }
+#tray > div:last-child { animation: naik 0.55s var(--halus) !important; }
+@keyframes naik { from { opacity: 0; translate: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { #welcome, #result, #result .rbox { transition: none !important; } }
