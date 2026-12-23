@@ -14,3 +14,9 @@ Catatan:
 - Internet diperlukan untuk memuat font.
 - Lagu tidak disertakan; pilih lewat gelembung musik.
 - Beberapa stiker berasal dari gambar internet. Pastikan boleh dipakai sebelum web dibagikan ke umum.
+
+Susunan file:
+- index.html : struktur halaman
+- style.css  : tampilan dan animasi
+- script.js  : kamera, frame, stiker, filter, dan musik
+Ketiga file harus berada dalam satu folder.
