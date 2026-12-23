@@ -1335,3 +1335,49 @@ header > div {
   display: block;
   margin: 8px auto;
 }
+
+
+/* ===== Perbaikan scroll dan sentuhan untuk HP ===== */
+@media (max-width: 700px) {
+  html {
+    scroll-behavior: auto !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    touch-action: pan-y pinch-zoom;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: auto;
+  }
+
+  /* Kanvas tetap bisa disentuh, tetapi tidak mengunci scroll halaman.
+     Untuk memindahkan stiker di HP, gunakan tap lalu atur dengan kontrol. */
+  #cv,
+  #tray canvas {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  #tray,
+  .list {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Kurangi gerakan layout yang terasa berat saat halaman digeser. */
+  .id,
+  .sway,
+  .swing {
+    animation-duration: 5s;
+  }
+
+  #mus {
+    contain: none;
+  }
+}
