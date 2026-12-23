@@ -20,3 +20,6 @@ Susunan file:
 - style.css  : tampilan dan animasi
 - script.js  : kamera, frame, stiker, filter, dan musik
 Ketiga file harus berada dalam satu folder.
+- aset.js    : data gambar stiker
+- gambar/    : ikon tombol
+- musik/     : taruh lagu di sini

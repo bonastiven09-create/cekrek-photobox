@@ -1,43 +1,193 @@
 <!doctype html>
 <html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cekrek Photobox</title>
-<meta name="claude:search" content="Web photobooth berbahasa Indonesia. Ambil foto dari kamera atau galeri, buat live photo, lalu hias dengan frame, stiker, dan filter. Hasilnya berupa strip foto atau kolase bergaya scrapbook kartu ID di kertas bergaris.">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Caveat:wght@700&family=Luckiest+Guy&family=Playfair+Display:ital@0;1&family=Space+Mono&family=Archivo+Black&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div id="welcome" role="dialog" aria-label="Selamat datang"><div class="wbox"><span class="rope"></span><span class="clip"></span><div class="wcard"><div class="wtop"><div class="wface"><svg viewBox="0 0 100 100" width="100" aria-hidden="true" stroke="#2b2b33" stroke-width="3"><path d="M50 4 66 34H34Z" fill="#ff6b6b"/><rect x="10" y="34" width="80" height="58" rx="16" fill="#ffd23f"/><circle cx="50" cy="63" r="21" fill="#fff"/><path d="M43 56v5M57 56v5M39 68q11 11 22 0" fill="none" stroke-linecap="round"/></svg></div><div><h1>Selamat<br>Datang!</h1><p>Cekrek Photobox<br>&amp; kawan-kawan</p></div></div><div class="wbtns"><button id="w-cam"><b><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACECAMAAAAOafGtAAAAwFBMVEVqamqgoKCcnJyoqKhISEg2NjYjIyPGxsaGhoYZGRn4+Ph2dnYAAAACAgIXFxf+/v4nJyc2NjZGRkY4ODhWVlZmZmZ4eHioqKiWlpZJSUmIiIhGRka3t7eXl5eGhoZYWFhWVlZ4eHh1dXVmZmZnZ2fHx8fm5uYoKCjY2NjV1dXIyMhWVlalpaV3d3eKioplZWVnZ2c4ODhoaGiWlpZYWFh2dnZ7e3uGhoa6urpJSUmIiIjm5ua3t7dXV1eZmZk4ODik9+AJAAAAQHRSTlMgnhhsaWetUs7TKecA/v0J9/DO066NcDJNs1DwLTVrkclUi65yKBbSGSgZ8knNM87sr1BudKwxjRaRsChPUo6VNcm9pgAAEl5JREFUeNrVXOl6o7gSdZbupGeMFkDsu/c1juPsS7//W11tYIHBxumZb7j6k4TEcFSUTp0qldLrd3hEyduy7nqvw5jho4+w838Guj+7ApoJuwoaTu354dWXtwukobSroCPqB97B1fWGgtZc2FHQA03T8LR61Vt9AXq9o6CDqwxoYFu97Cxu6WSQ3UnQax9f6dQPqteJ/0YtDYadBB1r+J0ADY8rq9P0LyhoLe4i6ABpZp/6B1pXoOG7d0xBv3YR9FCjoAl13qcKNA19mFqN23QB9CsHTS1dweIAzaKXNQN2DzQ0mNt6qGrpKTV+7FCiRqPugR5Tv73uU3SqT8Mg86mRB5CyCnK6B/qSGnPXp+hwKC7MHTJIMGDEMehblMAHdBIQdgr0E+CsFgMBGj4LvGxQG0MTAPxl6snd8wfsDmi63sCOfkGYu8fDQssHSChMaOkI85/wIuoMaOYANOhdbt6Y0PNwAVn3hPKDYXyPhOW3XQG9o6At+vXj4pKRNncNhJDp7QMkHD0K1K9dAU1pGjB+GN0wmWcPKDywuL3aLzz4frEAiE8m7groWAq5j1uRDzp0IQKAkkhaGt6sUL4wra6AppEav9Cv77dynQVEZ3ZFOmeTF7L38gHsCGgWPnigdvwiHaShxaC8h9kLiGh8x9g3cDJ4hv0OgeYZFQHc4PllKvtYUutsSBrA8RSOYIeCCwN9L3wbOJXraDnCuR93KowzcLFQqCCr+Lr2mNTlAJ0ADXgibmnlGgedjLYBddlWJ0CL1HVYTryZYtVYSE+7CXoCJWhVOXPQuKOgp5hJTxFkgFItgAwwo+t1F0EjQArQacXSWl2y1QHQYww+RZWDIiRlVmG2zvqd9GlZYvRAOfE2BehOlnptJOteNpVFuuILUqTaXQRtgYmQc2NU5ryAg9ZhN0FLomMrD80Uv5kwzqtz6f8cNDQLD3DLRD1noBezToI2NCBLB5Q+gFfhvDvYRdABKpCyapIqNIZIQ1G/E6BZ2QWWc/Gw8BTNVP/SIRb8b0HzEhEc21fp9nP79NTb9p6entY3VHuCoF/4x32re/3DoMeO7XjLd9gvlbGgPYwTYzL5NcGYpa3IXyDk+xgvFqzUn9cKCJDa6d8EDUej5dfH8sEZzSD8uLp6e8xWGwoF+8nj2+MDxW9lluVkpo6A1jwKdcFcxfuXQTuJ7yOAMaKJJ2ZfAFCxgWIcAcx+l+SgI1Cvj/450LNnpJ0YKugSeHkdYZ/do2AMRh/A+hdBB3dgD0CYGmPDyF11k2XZ43MUWVEUPb+9/X272azeNis6Nuy727evr4uLi5sbKprBI1RA18fts0HD+fzwPrbPileLje8vFti/u7h9e764vbi4vVtd3CUmiZZwX1GGNzfLK2swiB43m78Xi9UdBX/x9XU1+2vJ5WdegqH5gNbO1BXQcD0kw8/PoXvvkm0KRYUH/aSD/Vyg37Hb44tVYpq7zzQML9ltLi/tyx58eWk21XwU2CM4nk8F/w25gymb36bWztQl0IE5KS0lwkyquCLWOdvDGIgiFfwT6nFc4exkf5eQzQI9nAV6XxuWA0+5ylXGYimoif1ydjTsQQibJwUDS5c3TpQtT+hz05vOtDVo6FbZCDn9WWUiZh964q1GDXhCSsymzodrEssLD5YEjBKcL+NE3britTD+Sk1v3tLSrqxnI2TopvWANWz14SB3D8oROqAeN/NLFczSGEWmgSpsTT8Wh6VFrBd/gLLyXWCyd0XTm8EWoNk6wMvpdCQWSqL5kfAFYLix5QRwhCnoiD8yObwh9Mz6yAd85a3YZO9w6EAQTU3lt8gwdyEU7jZv2t2iqSXS9z8+avpfL08Rvcvds7X7QQe9o05ElnwgdKGng8Pognzdd83HwgfGuz0o4NYlraFbflGG+/v13sDIcH8Ow2p9Gtrhu66hRbrdbtM09SyT/mQcmk6km25YJW6z8pc0zCTZMJ2xl8bW5Cj00thMpNNSKxK7aVHsrmMapeTssBpJdWsKFdDBI5UQQI2zjcEZ6+TARBGu/E1i5WYJ6PSpwkN8/lTksbeerscnCHE8Di1imq7uI3WRAKQPbAk6eN5g7fSgi8owrdGhOy9xGXIWyL+BlurnSCcPzjo8h97hy9qJSCETqQ5E/lKAJqhq2ao8o+5JGcWZ13Jv4Kt/qVuFGecJUH+x/G40goFHXNeNSfZ4h/GbAH1fNpS7G6a2E1lD06BDN+N46DnT5idmqts5yt+RPbkZxPuTACqj6IAqYJQJ0D/Z06jbocnP++FW9bc2DxoVzkEXqPqBdyyvkmj2p4hhsHzG3EuAVYBGH/Bl/i01Ae9yj48lZDhKiedkRDIK0u/vf/9+JVYYnHl/iQcuIyvBuV/78x79RfDA1Hf07QxGkBPObIk4YouvjoDouiBOO+DQjohJ3dg0zcFA3y85GinX/V6QUOZuqqm2ur0IvbqEvBxgcJyBKHDYH0+PYbezfVoJQEEdjElZ6t4b5HcbfM/rxlycAHckrHzXhjqRYdA0xxw2kJ9tqvNm6sXg2svKyaBXrPzkW6BHnNSkKB7JLeFaCUJXOjgAPzx86JSo8waT2AvGlbXWK2QcHn3HzsleyM/ypxkPteZGmX3tGr9+lSKcW5Wgnpp1TNy0vtR7NTAS3C5jOPRnPmPE82lLIgUxnC3q3YLvE8LwyTILQY1W72XMqPB94zWFTdKUVYPchpUIZ7ZnWVZGCA1IJiGZNx7NbTug2nUM54GdsUf4rMAC8ziie9BpdOzkfR/iEgHPvyq586LoOLDhiSSAy3/dIoSm/M5yGQRO5HmRNdBxtQLDqzIIY11n33ENZPeLFExD5K9IP8IePFGR5OsI2LrqIJnPed0v7RkdA81UJ69iIF5wO14a0gpGSouUlHqzAx+P00cCX7KERFMBWy+cRmoVamhg2uzNY3gKtKmdMzgJGfciG+BtD1PxvRHAO3Diw2ZAZ4UGs31aqlQ63n1RQnDrWghPgz4wMy8kGTQeXw/XvUtKQmKjTziHcGgUzJPTtTKP51u6wMTz5n2pNEAaWsrtFnIKdCyTDTSZUFFnxrvd5+cu1g0q3icsiZgY8Wf4Uq4JRKCw0pJDBdY0afGeXEE58ixIxj5Y7CQT8ebgL02rPXZRAr3jRnPCulJFQwFDaGheDpKB3IStvAyFUx6Q/HGhEOP9Li3rK+xPTxT1BOghB3AWRfNIKvZThWLCswi0WhImHPM+tqzwzLy+S98YX9cQ1R5sqIBOQW1z9bGRVAyNnAu/3TpGXh8++PlSYzNFl4Uh+AYM39hC9rmg4WzGs2h7bQejcY17cOsKjw7Ft++LtuyjU8dYDhDwX2SpVNb/2ew5fr4Qj2hlATpkoH/niiX94U7w4s7VJ78AjyT+IA23P35chxU9WrTEaNorXIHWnMnXmA4Exbui0ilLeZxJxtzfdidA831o0cjpuXUajUcaGlrzj93ggqM59Rj8hbcm+igdeJQmd/lbNov69M9+Afr3CdAjlBOjfSSgKeWti713ML4G3mxzTniiaQeit+ALkDmwkMWMtH+3Bz0udjui2qCCRAWhyJQERCSCMWKGzrB25vB9+cg4pzcGOs1vWXdUpAwaFquBZQ171QEMQhWUHdiOUxJdguTcvAIILKclZtX1FkDDLHl6ys/l0PcNekUDwhE26+3bFvKWfM/zUlbTAUbcVKoQ3JHmRKu3Zg58p3yPRVihdhUtEyyIj4u9/CO7c7KWp+9B5xxiHxG0X1z7Q/mS0PL09lyRiZqKzJVa7l5mTdQUUoZw1Xl/CrR5lMwPxvM+glLvMG429enrT+OAiNDM2OflciG9ymc7IHcJPrP7UzsBrL8sPCPL2reNs/NAX3V0h+myHTsEo4rIGxaGBjKm/pArkoKO+3sBd4o9eINIpWsPNlcmRGi5zptMHmrjityIHVXW6PATqGkE2276lCdpKWi5PXet1Z6OqwEtTyGtt8Q0yZboeNBURObbLoJtaAxHV3WG3ntbVrL1a1qaIbMxvcJ920a54bZAKzesNIGWR6fgHcrN4L83gcYFS9Pc0HhAtbK5eC+l3+vbg5BOIXK5GKB8m49vBFqnQNNnS/aAbyivgGdN22I8gApGokvGeK6LnlZ12yxvlKiIbkocP2Q4Hvn5Tg4n6vQU6CEoHgO94S52J24EjzUe5dzPOvof60Crp8dWqqUnFTcK+teyZWK6eVamCdIWli6/Dgjfg8b9xznK3z9bkrWg0bRud5ARNToAzbycLQG4IEredaRfRYJOwT4ps7OBqfsYobvGQpmbuwfLltQop2IppvimlhOrM0QvXBgzuwY4VkGHp0Cz7tQ8KStWO1g1ech1Dpo5CvCP+3SJXKRLi+xdzm4khDFl/yJyD1tkLowii0/YougOShut5ZHmcxSJ0dHOpPdSuBzgUqmHg+ZK9DfjpAIoOZAVDaCLWA9tx7OsyGsuo4Z52zA0mksFssp+oQYX9CxsvL+G54IrDEgpv2g8buUe1T7gE+My/x8FKuiD6jNhheWPkvMMRA1fKefSp3LQCKZKs9iw9pB7BXSAWjZqFQUKIfKOgeZb8nopiOMP8eNC7cXo99lNwFw9hc2ap08lATzGoXl7mRdJXi+BPl0Sy0RihPzygmUFNvCiijYLtJCmjLrAGdqUFcLYJGXnfpOpq7UD0SuiKVsqfOnxMmSgtiJnbZIAlgifI6h5NYs53eCcdDaQGzzKK+ELiYMe3Ss42amG5jcvQbPXfI6lYV7NskBrU+N1gA6LCVKT0+8mChcwQQ0uT4HWWzYfKg0t/APlxqyjLaVPJV9S2ZxDzCZKefdVOyY+eorlhudsa/HOvKCs4BTUqJKeAzOABDTETS6xY6SYLT6ajveU/qW4f6Z/sHKWV9b0OQODxZvS6QH0SGnhUjxmrKhGoFT/+XkRow3o63Oqpp7U1JWYCBa5iXF24xDWOwaAYcFy60clJcsPl+3DG7f9BLYAfVatlzsoW0fDpnoMMHb2yLHI49eHN4zqqjnGWO3XVDcF+fsDo9ML8cyqeiqT6alxdEvpSBP1fqUJH/P3ctbmoMMWoA14tqnZto7o9gTauUPpMuX9vMmyXwGd/uOgeTGdvVFoIVnk+i5m8V8aVLsK0N4J0O6x1dowWGBBnkwbwMY/DzPv2ISj5aXsxiuFNk7/J93DPd/S0kFC9u/WGOrVqY1PoaiEe4su09HAx1ZjkaIxRJcWIvyGqfmneHka3K2Mo5hjR0eyd0rnTQCMUuoTFE6CYNoCdHwmZnEOVjQC8RYPYA6MI5ipAUW2ZfCeCJszd/0eJ8dziqe59kjP7vcQcsngqBeiff2hoQkBvH1YMYeMBtyCYpOmoTWGW9ptoT3aHYw5NIjcMr4RLm08P5c3yAVNb1YJkr214jGiLtm0bc9v/ONUGCdn1XpLyUC+rKCsPSB9tfJ5PAE4eXx+eFv5GOWaBMvClehORY35PmkDmhXzLr/RxCT1NEjswnpc43GzIh8vkkTdZ9Fl0BO+0YyZx8jrU6C9w/+i1m7kehOxWBH5R1kPEfEIGCG539w4Zj7A61OgKZujl2/1EpqF/AxZSe1IYDSkAzuihx4fwewNbhUl0gSaVfTT/rdQF/kIYl12YVMLU25mW5Yg9ZrQASG07QdrqLOGGHgSNFOHw2+B7o+KznpgUgIbHzZjsw0W2U0/fZZ1MbPijOOHLBskvl4ctmsDmrD/5PW9oeQknBwcMjB9pIZv0xJdnbYl30P13AWM6AdAfTHwCOjB91tkpc5TaIShMFkvHOs9cyO76GmTXON+KGeO5kEU1aQ15mnQS/+MZmQIxy+XvXWv11uHvaewt4bLfaKNYrmCXpwwdBxbbJJBmxTODlbE1XXdmGBDp3nNwkeHtSmaCPdPgma2cmc13Uul+cJx2NvG94YhrFgMXFLTqNpuCdekdGJV9XnRLVBJbYBuHRNvPTW04Tgmu+12O6emHNupy7rHJq7pxoTEdLj38uDHSa3sDtNQvv+pncZG8/kTNHF3n2GQbocua+9Hk59uHF+fOKDROyAuZjjW1oa+kUCpB1IwdYDqfSiJCIXCO3Z017WUDXi4fnoKzzvN7J1MlwA/iwbq2gx5q6dhEqIfq5wCnM37S2LSQezLy5dvn23Yn91KMdiLMlQ564Z0dkqPLivW5csfa/J+fZM6lGVZqRfMuPtDx2zqrke6JUT9H58cUQ+cBd6QjpQioOhCj51yYQ2QrkmG3hknPkZW4vO1WZq1Qew/B1sDujaqfucQCQx7vadp6JGYn28D+H7Y++cQ0/E/Yio30YptEn0AAAAASUVORK5CYII=" alt="" style="height:64px;max-width:100%;object-fit:contain"></b>Foto langsung</button><button id="w-gal"><b><img src="data:image/png;base64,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" alt="" style="height:64px;max-width:100%;object-fit:contain"></b>Pilih dari galeri</button></div></div><span class="wsticker">PHOTO ART INTERN</span><p class="wnote">deg-degan, tapi<br>siap bergaya! ↗</p></div></div>
-<header><div class="strap l" aria-hidden="true">CEKREK STUDIO ★ PHOTO CLUB ★ CEKREK STUDIO</div><div class="strap r" aria-hidden="true">PHOTO CLUB ★ CEKREK STUDIO ★ PHOTO CLUB</div>
-<p class="note">gemeteran karena<br>semangat &amp; gugup ↘</p>
-<div class="id"><div class="face"><svg viewBox="0 0 100 100" width="88" aria-hidden="true" stroke="#2b2b33" stroke-width="3"><path d="M50 4 66 34H34Z" fill="#ff6b6b"/><rect x="10" y="34" width="80" height="58" rx="16" fill="#ffd23f"/><circle cx="50" cy="63" r="21" fill="#fff"/><path d="M43 56v5M57 56v5M39 68q11 11 22 0" fill="none" stroke-linecap="round"/></svg></div>
-<div><h1>Cekrek<br>Photobox</h1><p>Studio foto &amp; kawan-kawan</p></div><b class="sticker">PHOTO ART<br>INTERN 🐾</b></div>
-<div class="tag">HALO,<br>KAMU!</div><i class="wand" aria-hidden="true">🪄✨</i></header>
-<main>
-<section id="left"><canvas id="cv"></canvas><p id="msg" role="status">Ketuk kotak foto untuk memilihnya.</p></section>
-<section id="panel">
-<nav id="tabs"></nav>
-<div data-t="Foto">
-<label class="btn">Pilih dari galeri<input id="file" type="file" accept="image/*" multiple hidden></label>
-<button id="open" class="main">📷 Buka kamera</button><label class="btn" id="native" hidden>Pakai kamera HP<input type="file" accept="image/*" capture="user" hidden></label>
-<div id="cam" hidden><b id="count" aria-live="assertive"></b><video id="vid" autoplay muted playsinline></video>
-<button id="snap" class="main">Mulai sesi 9 foto</button><b id="shot"></b><button id="close">Tutup kamera</button>
-<label><input id="live" type="checkbox" checked> Live photo</label>
-<label>Timer <select id="timer"><option value="6" selected>6 detik</option><option value="3">3 detik</option><option value="5">5 detik</option><option value="0">Tanpa</option></select></label></div>
-<p>Susunan</p><div id="layouts"></div>
-<button id="clear">Hapus foto terpilih</button>
-</div>
-<div data-t="Frame"><p>Template</p><div id="tpls"></div><p>Bentuk foto</p><div id="shapes"></div><p>Warna (susunan biasa)</p><div id="frames" class="list"></div><input id="cap" type="text" value="NAMA KAMU" maxlength="28" aria-label="Tulisan di frame"></div>
-<div data-t="Stiker"><div id="stickers" class="list"></div>
-<label>Ukuran <input id="size" type="range" min="40" max="300" value="110"></label><label>Putar <input id="rot" type="range" min="-180" max="180" value="0"></label><button id="del">Hapus stiker</button></div>
-<div data-t="Filter"><div id="filters" class="list"></div></div>
-<hr><button id="png" class="main">Simpan foto</button><button id="mov">Simpan video live</button><button id="exit">🚪 Keluar</button><div id="out"></div>
-</section>
-</main>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<div id="mus"><div id="mbox" hidden><b id="mname">Belum ada lagu</b><div><button id="mprev" aria-label="Sebelumnya">⏮</button><button id="mplay" aria-label="Putar atau jeda">▶</button><button id="mnext" aria-label="Berikutnya">⏭</button></div><label>🔊 <input id="mvol" type="range" min="0" max="1" step=".05" value=".6"></label><label class="btn">＋ Pilih lagu<input id="mfile" type="file" accept="audio/*,video/mp4,.mp4,.m4a,.mp3" multiple hidden></label></div><button id="mbub" aria-label="Menu musik" aria-expanded="false">🎵</button></div>
-<script src="script.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Cekrek Photobox</title>
+    <meta
+      name="claude:search"
+      content="Web photobooth berbahasa Indonesia. Ambil foto dari kamera atau galeri, buat live photo, lalu hias dengan frame, stiker, dan filter. Hasilnya berupa strip foto atau kolase bergaya scrapbook kartu ID di kertas bergaris."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Caveat:wght@700&family=Luckiest+Guy&family=Playfair+Display:ital@0;1&family=Space+Mono&family=Archivo+Black&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="welcome" role="dialog" aria-label="Selamat datang">
+      <div class="wbox">
+        <span class="rope"></span><span class="clip"></span>
+        <div class="wcard">
+          <div class="wtop">
+            <div class="wface">
+              <svg
+                viewBox="0 0 100 100"
+                width="100"
+                aria-hidden="true"
+                stroke="#2b2b33"
+                stroke-width="3"
+              >
+                <path d="M50 4 66 34H34Z" fill="#ff6b6b" />
+                <rect x="10" y="34" width="80" height="58" rx="16" fill="#ffd23f" />
+                <circle cx="50" cy="63" r="21" fill="#fff" />
+                <path d="M43 56v5M57 56v5M39 68q11 11 22 0" fill="none" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <h1>Selamat<br />Datang!</h1>
+              <p>Cekrek Photobox<br />&amp; kawan-kawan</p>
+            </div>
+          </div>
+          <div class="wbtns">
+            <button id="w-cam">
+              <b
+                ><img
+                  src="gambar/ikon1.png"
+                  alt=""
+                  style="height: 64px; max-width: 100%; object-fit: contain" /></b
+              >Foto langsung</button
+            ><button id="w-gal">
+              <b
+                ><img
+                  src="gambar/ikon2.png"
+                  alt=""
+                  style="height: 64px; max-width: 100%; object-fit: contain" /></b
+              >Pilih dari galeri
+            </button>
+          </div>
+        </div>
+        <span class="wsticker">PHOTO ART INTERN</span>
+        <p class="wnote">deg-degan, tapi<br />siap bergaya! ↗</p>
+      </div>
+    </div>
+    <header>
+      <div class="strap l" aria-hidden="true">CEKREK STUDIO ★ PHOTO CLUB ★ CEKREK STUDIO</div>
+      <div class="strap r" aria-hidden="true">PHOTO CLUB ★ CEKREK STUDIO ★ PHOTO CLUB</div>
+      <p class="note">gemeteran karena<br />semangat &amp; gugup ↘</p>
+      <div class="id">
+        <div class="face">
+          <svg
+            viewBox="0 0 100 100"
+            width="88"
+            aria-hidden="true"
+            stroke="#2b2b33"
+            stroke-width="3"
+          >
+            <path d="M50 4 66 34H34Z" fill="#ff6b6b" />
+            <rect x="10" y="34" width="80" height="58" rx="16" fill="#ffd23f" />
+            <circle cx="50" cy="63" r="21" fill="#fff" />
+            <path d="M43 56v5M57 56v5M39 68q11 11 22 0" fill="none" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>Cekrek<br />Photobox</h1>
+          <p>Studio foto &amp; kawan-kawan</p>
+        </div>
+        <b class="sticker">PHOTO ART<br />INTERN 🐾</b>
+      </div>
+      <div class="tag">HALO,<br />KAMU!</div>
+      <i class="wand" aria-hidden="true">🪄✨</i>
+    </header>
+    <main>
+      <section id="left">
+        <canvas id="cv"></canvas>
+        <p id="msg" role="status">Ketuk kotak foto untuk memilihnya.</p>
+      </section>
+      <section id="panel">
+        <nav id="tabs"></nav>
+        <div data-t="Foto">
+          <label class="btn"
+            >Pilih dari galeri<input id="file" type="file" accept="image/*" multiple hidden
+          /></label>
+          <button id="open" class="main">📷 Buka kamera</button
+          ><label class="btn" id="native" hidden
+            >Pakai kamera HP<input type="file" accept="image/*" capture="user" hidden
+          /></label>
+          <div id="cam" hidden>
+            <b id="count" aria-live="assertive"></b
+            ><video id="vid" autoplay muted playsinline></video>
+            <button id="snap" class="main">Mulai sesi 9 foto</button><b id="shot"></b
+            ><button id="flip">🔄 Ganti kamera</button><button id="close">Tutup kamera</button>
+            <label><input id="live" type="checkbox" checked /> Live photo</label>
+            <label
+              >Timer
+              <select id="timer">
+                <option value="6" selected>6 detik</option>
+                <option value="3">3 detik</option>
+                <option value="5">5 detik</option>
+                <option value="0">Tanpa</option>
+              </select></label
+            >
+          </div>
+          <p>Susunan</p>
+          <div id="layouts"></div>
+          <button id="clear">Hapus foto terpilih</button>
+        </div>
+        <div data-t="Frame">
+          <p>Template</p>
+          <div id="tpls"></div>
+          <p>Bentuk foto</p>
+          <div id="shapes"></div>
+          <p>Warna (susunan biasa)</p>
+          <div id="frames" class="list"></div>
+          <input
+            id="cap"
+            type="text"
+            value="NAMA KAMU"
+            maxlength="28"
+            aria-label="Tulisan di frame"
+          />
+        </div>
+        <div data-t="Stiker">
+          <div id="stickers" class="list"></div>
+          <label>Ukuran <input id="size" type="range" min="40" max="300" value="110" /></label
+          ><label>Putar <input id="rot" type="range" min="-180" max="180" value="0" /></label
+          ><button id="del">Hapus stiker</button>
+        </div>
+        <div data-t="Filter"><div id="filters" class="list"></div></div>
+        <hr />
+        <button id="png" class="main">Simpan foto</button><button id="mov">Simpan video live</button
+        ><button id="exit">🚪 Keluar</button>
+        <div id="out"></div>
+      </section>
+    </main>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <div id="mus">
+      <div id="mbox" hidden>
+        <b id="mname">Belum ada lagu</b>
+        <div>
+          <button id="mprev" aria-label="Sebelumnya">⏮</button
+          ><button id="mplay" aria-label="Putar atau jeda">▶</button
+          ><button id="mnext" aria-label="Berikutnya">⏭</button>
+        </div>
+        <label>🔊 <input id="mvol" type="range" min="0" max="1" step=".05" value=".6" /></label
+        ><label class="btn"
+          >＋ Pilih lagu<input
+            id="mfile"
+            type="file"
+            accept="audio/*,video/mp4,.mp4,.m4a,.mp3"
+            multiple
+            hidden
+        /></label>
+      </div>
+      <button id="mbub" aria-label="Menu musik" aria-expanded="false">🎵</button>
+    </div>
+    <div id="result" hidden role="dialog" aria-label="Hasil foto">
+      <div class="rbox">
+        <h2>Hasil fotomu</h2>
+        <img id="rimg" alt="Hasil foto" />
+        <p id="rmsg" role="status"></p>
+        <div>
+          <button id="rsave" class="main">Simpan</button><button id="rmov">Simpan video live</button
+          ><button id="redo">Ulangi</button><button id="redit">Kembali edit</button>
+        </div>
+      </div>
+    </div>
+    <script src="aset.js"></script>
+    <script src="script.js"></script>
+  </body>
 </html>
