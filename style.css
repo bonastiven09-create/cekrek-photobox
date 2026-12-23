@@ -1357,11 +1357,17 @@ header > div {
     overscroll-behavior-y: auto;
   }
 
-  /* Kanvas tetap bisa disentuh, tetapi tidak mengunci scroll halaman.
-     Untuk memindahkan stiker di HP, gunakan tap lalu atur dengan kontrol. */
-  #cv,
+  /* Kanvas dipakai untuk geser dan cubit foto di HP, jadi sentuhan di kanvas
+     tidak men-scroll halaman. Scroll halaman tetap lewat area di luar kanvas. */
+  #cv {
+    touch-action: none;
+  }
+  /* Foto di tray ditarik ke frame, jadi sentuhan di foto tidak men-scroll halaman. */
   #tray canvas {
-    touch-action: pan-y pinch-zoom;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   #tray,

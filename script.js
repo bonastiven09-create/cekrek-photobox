@@ -68,7 +68,12 @@ let lay = "Polaroid",
   ring = [],
   busy = false,
   exporting = false,
-  tick = 0;
+  tick = 0,
+  adjs = [],
+  panI = -1,
+  pan0 = null,
+  pinch = null,
+  ptrs = new Map();
 
 function chips(id, names, get, set) {
   const el = $(id);
@@ -644,6 +649,12 @@ function path(s, w, h) {
   else x.rect(-a, -b, w, h);
   x.closePath();
 }
+// Posisi & zoom tiap foto di slot. Disimpan per slot, dan ikut direset kalau fotonya diganti.
+function adjOf(i) {
+  const p = photos[i], a = adjs[i];
+  if (a && a.ref === p) return a;
+  return (adjs[i] = { ref: p, ox: 0, oy: 0, z: 1 });
+}
 function slot(i, [px, py, w, h, s = "kotak", ang = 0, col], edge) {
   slots.push([px, py, w, h]);
   if (shape !== "Asli") s = { Bulat: "round" }[shape] || shape.toLowerCase();
@@ -659,11 +670,18 @@ function slot(i, [px, py, w, h, s = "kotak", ang = 0, col], edge) {
   const p = photos[i];
   if (p) {
     const img = p.frames.length ? p.frames[tick % p.frames.length] : p.still,
-      k = Math.max(w / img.width, h / img.height),
+      a = adjOf(i),
+      k = Math.max(w / img.width, h / img.height) * a.z,
       cw = w / k,
-      ch = h / k;
+      ch = h / k,
+      mx = Math.max(0, (img.width - cw) / 2),
+      my = Math.max(0, (img.height - ch) / 2),
+      ox = Math.max(-mx, Math.min(mx, a.ox * img.width)),
+      oy = Math.max(-my, Math.min(my, a.oy * img.height));
+    a.ox = ox / img.width;
+    a.oy = oy / img.height;
     x.filter = FL[filt];
-    x.drawImage(img, (img.width - cw) / 2, (img.height - ch) / 2, cw, ch, -w / 2, -h / 2, w, h);
+    x.drawImage(img, (img.width - cw) / 2 + ox, (img.height - ch) / 2 + oy, cw, ch, -w / 2, -h / 2, w, h);
     x.filter = "none";
   } else {
     x.fillStyle = "#e4e6ec";
@@ -706,6 +724,7 @@ function draw() {
     cv.height = H;
   }
   slots = [];
+  $("zoom").value = photos[sel] ? adjOf(sel).z : 1;
   x.textAlign = "center";
   x.textBaseline = "middle";
   if (T) {
@@ -799,8 +818,21 @@ cv.onpointerdown = (e) => {
     $("rot").value = cur.r;
     cv.setPointerCapture(e.pointerId);
   } else {
+    ptrs.set(e.pointerId, [mx, my]);
+    cv.setPointerCapture(e.pointerId);
     const i = slots.findIndex(([a, b, w, h]) => mx > a && mx < a + w && my > b && my < b + h);
     if (i >= 0) sel = i;
+    if (ptrs.size === 1) {
+      panI = i >= 0 && photos[i] ? i : -1;
+      if (panI >= 0) {
+        const a = adjOf(panI);
+        pan0 = { x: mx, y: my, ox: a.ox, oy: a.oy };
+      }
+    } else if (ptrs.size === 2 && panI >= 0) {
+      const [[x1, y1], [x2, y2]] = [...ptrs.values()];
+      pinch = { d: Math.hypot(x2 - x1, y2 - y1) || 1, z: adjOf(panI).z };
+      pan0 = null;
+    }
   }
   draw();
 };
@@ -810,9 +842,61 @@ cv.onpointermove = (e) => {
     cur.x = mx - drag[0];
     cur.y = my - drag[1];
     draw();
+    return;
+  }
+  if (!ptrs.has(e.pointerId)) return;
+  const [mx, my] = pos(e);
+  ptrs.set(e.pointerId, [mx, my]);
+  if (pinch && ptrs.size >= 2 && panI >= 0) {
+    const [[x1, y1], [x2, y2]] = [...ptrs.values()];
+    adjOf(panI).z = Math.min(4, Math.max(1, pinch.z * (Math.hypot(x2 - x1, y2 - y1) / pinch.d)));
+    draw();
+  } else if (pan0 && panI >= 0 && ptrs.size === 1) {
+    const w = slots[panI][2],
+      h = slots[panI][3],
+      img = photos[panI].still,
+      a = adjOf(panI),
+      k = Math.max(w / img.width, h / img.height) * a.z;
+    a.ox = pan0.ox - (mx - pan0.x) / k / img.width;
+    a.oy = pan0.oy - (my - pan0.y) / k / img.height;
+    draw();
   }
 };
-cv.onpointerup = cv.onpointercancel = () => (drag = null);
+const endPointer = (e) => {
+  ptrs.delete(e.pointerId);
+  drag = null;
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 0) {
+    panI = -1;
+    pan0 = null;
+  } else if (ptrs.size === 1 && panI >= 0) {
+    const [[rx, ry]] = [...ptrs.values()],
+      a = adjOf(panI);
+    pan0 = { x: rx, y: ry, ox: a.ox, oy: a.oy };
+  }
+};
+cv.onpointerup = cv.onpointercancel = endPointer;
+// Scroll mouse untuk memperbesar foto di slot yang ditunjuk.
+cv.addEventListener(
+  "wheel",
+  (e) => {
+    const [mx, my] = pos(e);
+    const i = slots.findIndex(([a, b, w, h]) => mx > a && mx < a + w && my > b && my < b + h);
+    if (i < 0 || !photos[i]) return;
+    e.preventDefault();
+    sel = i;
+    const a = adjOf(i);
+    a.z = Math.min(4, Math.max(1, a.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
+    draw();
+  },
+  { passive: false },
+);
+// Slider "Perbesar foto" untuk slot yang sedang dipilih.
+$("zoom").oninput = (e) => {
+  if (!photos[sel]) return;
+  adjOf(sel).z = +e.target.value;
+  draw();
+};
 $("size").oninput = (e) => {
   if (cur) cur.s = +e.target.value;
 };
@@ -1034,39 +1118,82 @@ function renderTray() {
   });
 }
 function dragShot(t, k) {
-  let g, x0, y0;
+  let g = null, x0, y0, px, py, moved, raf, before;
+  // Slot di bawah jari/kursor, atau -1 kalau di luar kanvas.
+  const slotAt = () => {
+    const [mx, my] = pos({ clientX: px, clientY: py });
+    return slots.findIndex(([a, b, w, h]) => mx > a && mx < a + w && my > b && my < b + h);
+  };
+  // Sorot slot tujuan selama foto ditarik.
+  const hover = () => {
+    const i = slotAt(),
+      next = i >= 0 ? i : before;
+    if (next !== sel) {
+      sel = next;
+      draw();
+    }
+  };
+  // Gulir halaman otomatis saat foto dibawa ke tepi atas/bawah layar.
+  const autoScroll = () => {
+    if (moved) {
+      const edge = 90,
+        dy = py < edge ? -Math.ceil((edge - py) / 5) : py > innerHeight - edge ? Math.ceil((py - innerHeight + edge) / 5) : 0;
+      if (dy) {
+        window.scrollBy({ top: dy, behavior: "instant" });
+        hover();
+      }
+    }
+    raf = requestAnimationFrame(autoScroll);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    g.remove();
+    g = null;
+  };
   t.onpointerdown = (e) => {
-    x0 = e.clientX;
-    y0 = e.clientY;
+    if (g || e.button > 0) return;
+    e.preventDefault();
+    x0 = px = e.clientX;
+    y0 = py = e.clientY;
+    moved = false;
+    before = sel;
     t.setPointerCapture(e.pointerId);
     g = document.createElement("img");
     g.src = t.toDataURL();
     g.style.cssText =
-      "position:fixed;width:110px;pointer-events:none;z-index:60;opacity:.85;display:none";
+      "position:fixed;width:110px;pointer-events:none;z-index:10001;opacity:.85;display:none";
     document.body.append(g);
+    raf = requestAnimationFrame(autoScroll);
   };
   t.onpointermove = (e) => {
     if (!g) return;
+    px = e.clientX;
+    py = e.clientY;
+    if (!moved && Math.hypot(px - x0, py - y0) < 8) return;
+    moved = true;
     g.style.display = "block";
-    g.style.left = e.clientX - 55 + "px";
-    g.style.top = e.clientY - 40 + "px";
+    g.style.left = px - 55 + "px";
+    g.style.top = py - 40 + "px";
+    hover();
   };
   t.onpointerup = (e) => {
     if (!g) return;
-    g.remove();
-    g = null;
-    if (Math.hypot(e.clientX - x0, e.clientY - y0) < 8) return put(shots[k]);
-    const [mx, my] = pos(e),
-      i = slots.findIndex(([a, b, w, h]) => mx > a && mx < a + w && my > b && my < b + h);
+    px = e.clientX;
+    py = e.clientY;
+    stop();
+    if (!moved) return put(shots[k]);
+    const i = slotAt();
     if (i >= 0) {
       photos[i] = shots[k];
       sel = i;
-      draw();
-    }
+    } else sel = before;
+    draw();
   };
   t.onpointercancel = () => {
-    g?.remove();
-    g = null;
+    if (!g) return;
+    stop();
+    sel = before;
+    draw();
   };
 }
 $("snap").onclick = async () => {
@@ -1109,11 +1236,17 @@ $("snap").onclick = async () => {
 };
 async function retake(k) {
   if (busy || !left) return;
-  if (!stream) {
-    $("msg").textContent = "Buka kamera dulu untuk mengulang foto.";
-    return;
-  }
   busy = true;
+  // Tray hanya bisa diakses saat kamera tertutup, jadi buka kamera otomatis untuk ulang foto.
+  const reopened = !stream;
+  if (reopened) {
+    await $("open").onclick();
+    if (!stream) {
+      busy = false;
+      return;
+    }
+    await wait(600);
+  }
   $("shot").textContent = `Ulang foto ${k + 1}`;
   const p = await capture();
   if (p) {
@@ -1124,8 +1257,10 @@ async function retake(k) {
     });
     left--;
     renderTray();
+    draw();
   }
   busy = false;
+  if (reopened) hideCameraModal(true);
 }
 
 async function save(blob, name) {
