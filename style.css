@@ -1475,3 +1475,11 @@ body.camera-open { overflow:hidden; }
 #stkctl { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 14px; margin:0 auto 12px; padding:0 8px; }
 #stkctl[hidden] { display:none; }
 #stkctl input[type="range"] { width:180px; vertical-align:middle; }
+
+/* ===== Geser layar lancar di HP ===== */
+@media (max-width: 700px), (pointer: coarse) {
+  html, body { height: auto; overflow-x: clip !important; overflow-y: visible !important; overscroll-behavior: auto; -webkit-overflow-scrolling: auto; }
+  #cv, #tray canvas { touch-action: pan-y !important; }
+  .list, #tray { max-height: none !important; overflow: visible !important; overscroll-behavior: auto !important; }
+}
+#geserFoto { display: block; margin: 8px auto; }
