@@ -893,7 +893,7 @@ setInterval(() => {
 const camModal = document.createElement("div");
 camModal.id = "cameraModal";
 camModal.hidden = true;
-camModal.innerHTML = `<div class="camera-dialog" role="dialog" aria-modal="true" aria-label="Kamera photobox"><div class="camera-head"><b>📸 Atur posisi sebelum cekrek</b><button type="button" id="camDismiss" aria-label="Tutup kamera">✕</button></div><p class="camera-hint">Posisikan wajah dan badan di dalam garis panduan.</p><div id="camBox"><div class="camera-guide" aria-hidden="true"><div class="guide-head"></div><div class="guide-shoulders"></div><span>AREA FOTO</span></div></div><div id="camControls"></div></div>`;
+camModal.innerHTML = `<div class="camera-dialog" role="dialog" aria-modal="true" aria-label="Kamera photobox"><div id="camBox"><button type="button" id="camDismiss" aria-label="Tutup kamera">✕</button></div><div id="camControls"></div></div>`;
 document.body.append(camModal);
 const originalVideo = $("vid");
 // Move the existing camera controls into the popup, then place the video in its guide frame.
@@ -927,7 +927,7 @@ $("open").onclick = async () => {
     $("vid").srcObject = stream;
     await $("vid").play();
     showCameraModal();
-    $("msg").textContent = "Kamera aktif. Atur posisi di dalam garis, lalu mulai sesi.";
+    $("msg").textContent = "Kamera aktif. Tekan \"Mulai sesi 9 foto\" untuk mulai.";
   } catch (e) {
     $("native").hidden = false;
     $("msg").textContent = e.name === "NotFoundError"
@@ -1098,7 +1098,6 @@ $("snap").onclick = async () => {
   renderTray();
   for (let i = 0; i < 9 && stream; i++) {
     $("shot").textContent = `Foto ${i + 1}/9`;
-    $("cam").scrollIntoView({ block: "nearest" });
     const p = await capture();
     if (!p) break;
     shots.push(p);
@@ -1117,7 +1116,6 @@ async function retake(k) {
   }
   busy = true;
   $("shot").textContent = `Ulang foto ${k + 1}`;
-  $("cam").scrollIntoView({ block: "nearest" });
   const p = await capture();
   if (p) {
     const old = shots[k];

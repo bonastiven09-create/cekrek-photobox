@@ -1428,10 +1428,7 @@ button:active, .btn:active { scale: 0.95; }
   background: #fffdf7;
   box-shadow: 8px 9px 0 #bcd4ef;
 }
-.camera-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.camera-head b { font-size:1.05rem; }
-#camDismiss { flex:0 0 auto; border-radius:50%; width:40px; height:40px; padding:0; font-size:1.2rem; }
-.camera-hint { margin:5px 0 10px; font-size:.9rem; }
+#camBox #camDismiss { position:absolute; top:8px; right:8px; z-index:3; border-radius:50%; width:40px; height:40px; padding:0; font-size:1.2rem; line-height:1; background:rgba(255,253,247,.94); }
 #camBox {
   position:relative;
   width:min(100%, 360px);
@@ -1453,12 +1450,6 @@ button:active, .btn:active { scale: 0.95; }
   object-fit:cover;
   border-radius:0;
 }
-.camera-guide { position:absolute; inset:7%; pointer-events:none; border:2px dashed rgba(255,255,255,.95); border-radius:48% 48% 14% 14% / 30% 30% 12% 12%; box-shadow:0 0 0 999px rgba(15,22,35,.12); }
-.camera-guide::before { content:""; position:absolute; left:50%; top:4%; bottom:4%; border-left:1px dashed rgba(255,255,255,.65); }
-.camera-guide::after { content:""; position:absolute; left:4%; right:4%; top:55%; border-top:1px dashed rgba(255,255,255,.65); }
-.guide-head { position:absolute; width:34%; height:29%; left:33%; top:13%; border:2px solid #ffd23f; border-radius:50%; }
-.guide-shoulders { position:absolute; width:76%; height:31%; left:12%; bottom:3%; border:2px solid #ffd23f; border-bottom:0; border-radius:55% 55% 0 0; }
-.camera-guide span { position:absolute; bottom:5px; left:50%; transform:translateX(-50%); padding:3px 8px; border-radius:20px; background:rgba(29,52,97,.78); color:#fff; font-size:10px; font-weight:700; letter-spacing:.12em; white-space:nowrap; }
 #camControls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:5px; }
 #camControls > * { max-width:100%; }
 #camControls #snap { flex-basis:100%; }
