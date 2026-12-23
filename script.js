@@ -893,7 +893,7 @@ setInterval(() => {
 const camModal = document.createElement("div");
 camModal.id = "cameraModal";
 camModal.hidden = true;
-camModal.innerHTML = `<div class="camera-dialog" role="dialog" aria-modal="true" aria-label="Kamera photobox"><div id="camBox"><button type="button" id="camDismiss" aria-label="Tutup kamera">✕</button></div><div id="camControls"></div></div>`;
+camModal.innerHTML = `<div class="camera-dialog" role="dialog" aria-modal="true" aria-label="Kamera photobox"><div id="camBox"></div><div id="camControls"></div></div>`;
 document.body.append(camModal);
 const originalVideo = $("vid");
 // Move the existing camera controls into the popup, then place the video in its guide frame.
@@ -936,7 +936,6 @@ $("open").onclick = async () => {
   }
 };
 $("close").onclick = () => hideCameraModal(true);
-$("camDismiss").onclick = () => hideCameraModal(true);
 camModal.addEventListener("click", (e) => { if (e.target === camModal) hideCameraModal(true); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !camModal.hidden) hideCameraModal(true); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
